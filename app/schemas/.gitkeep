@@ -1,0 +1,2 @@
+# Folder ini menyimpan skema Room yang diekspor (room.schemaLocation).
+# File skema yang dihasilkan Room harus di-commit agar riwayat migrasi terlacak.

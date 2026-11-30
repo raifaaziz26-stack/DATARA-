@@ -19,9 +19,10 @@ Panduan kerja untuk agen AI di repo DATARA. Baca ini sebelum mengubah kode.
 - JDK 17 wajib. `compileSdk`/`targetSdk` 35, `minSdk` 24, package/applicationId `com.datara.app`.
 - Versi library ditulis inline di `build.gradle.kts` dan `app/build.gradle.kts`; **tidak ada** version catalog (`libs.versions.toml`).
 - Build butuh Android SDK 35. Path SDK ada di `local.properties` (spesifik mesin) — **jangan di-commit** dan jangan hardcode path SDK di kode.
-- Unit test: `.\gradlew.bat :app:testDebugUnitTest`. Instrumented test butuh emulator/perangkat: `:app:connectedDebugAndroidTest`.
+- Unit test: `.\gradlew.bat :app:testDebugUnitTest`. Instrumented test butuh emulator/perangkat: `:app:connectedDebugAndroidTest` (runner `AndroidJUnitRunner` sudah diset).
 - CI menjalankan `:app:assembleDebug :app:testDebugUnitTest` di `.github/workflows/android.yml`.
-- Dependensi arsitektur sudah tersedia: Navigation Compose 2.8.5, Room 2.6.1 (via KSP `2.0.21-1.0.28`), DataStore 1.1.1, Coroutines 1.9.0.
+- Dependensi arsitektur sudah tersedia: Navigation Compose 2.8.5, Room 2.6.1 (via KSP `2.0.21-1.0.28`), DataStore 1.1.1, Coroutines 1.9.0. `room-testing` tersedia untuk instrumented test.
+- Skema Room diekspor ke `app/schemas/` (via `room.schemaLocation`); file skema yang dihasilkan harus di-commit, jangan dihapus.
 - Ikon launcher: adaptive icon di `res/mipmap-anydpi-v26/` + PNG fallback `res/mipmap-*/`; manifest memakai `@string/app_name` dan `@style/Theme.Datara`.
 - Release signing membaca `keystore.properties` di root (gitignored; berisi `storeFile`, `storePassword`, `keyAlias`, `keyPassword`). Tanpa file itu, release build tidak di-sign. **Jangan commit** `keystore.properties`, `*.jks`, atau `*.keystore`.
 
@@ -47,4 +48,5 @@ Baca dokumen yang relevan sebelum mengimplementasikan fitur (skema untuk model, 
 ## Konvensi
 - Teks UI berbahasa Indonesia ("Masuk", "Riwayat", "Profil"); pertahankan konsistensi untuk copy baru.
 - Data demo saat ini hard-coded di `sampleVisits` dalam `MainActivity.kt`; pindahkan ke layer Repository/Room saat menambah data, jangan menumbuhkan data inline.
+- **DI manual**: buat ViewModel/Repository lewat constructor atau factory manual; jangan menambahkan Hilt/Koin tanpa instruksi eksplisit.
 - Dokumentasi dan komentar ditulis dalam bahasa Indonesia sesuai gaya repo.
