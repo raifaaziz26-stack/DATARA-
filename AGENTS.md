@@ -8,10 +8,13 @@ Panduan kerja untuk agen AI di repo DATARA. Baca ini sebelum mengubah kode.
 - Semua data di aplikasi adalah **simulasi/demonstrasi**; login juga demonstrasi.
 
 ## Kondisi kode saat ini (jangan berasumsi lebih)
-- Seluruh kode fitur ada di `app/src/main/java/com/datara/app/MainActivity.kt`: Login, Dashboard, Riwayat, Detail Kunjungan, Profil, data contoh `sampleVisits`, dan `MaterialTheme` inline.
-- **Belum ada implementasi** Navigation Compose, Room, DataStore, atau ViewModel; dependensinya sudah ditambahkan di Gradle, tetapi kode fiturnya belum dibuat.
+- `MainActivity.kt` hanya memasang `DataraTheme` + `DataraApp`.
+- Navigation Compose sudah dipakai: rute di `ui/navigation/Routes.kt`, bottom navigation di `ui/navigation/MainShell.kt`, dan alur splash → login → main → detail di `ui/DataraApp.kt`.
+- Layar ada di `ui/screens/` (splash, login, dashboard, history, visitdetail, profile); komponen reusable di `ui/components/`; tema di `ui/theme/`.
+- Model 6 entitas + agregat ada di `data/model/Models.kt`; data simulasi terpusat di `data/sample/SampleData.kt` (bukan lagi `sampleVisits` di `MainActivity`).
+- **Belum ada implementasi** ViewModel, Repository, Room, atau DataStore; dependensinya sudah ditambahkan di Gradle, tetapi kode fiturnya belum dibuat. Jangan menganggap folder `viewmodel/`, `data/local/`, `data/repository/` sudah ada.
 - Sudah ada unit test (`app/src/test`) dan instrumented test (`app/src/androidTest`), serta CI `.github/workflows/android.yml`.
-- Struktur package di `dokumen/arsitektur_struktur_folder_kolaborasi_tim.md` adalah **target**, bukan kondisi nyata. Jangan menganggap folder `ui/`, `viewmodel/`, `data/` sudah ada.
+- Struktur package di `dokumen/arsitektur_struktur_folder_kolaborasi_tim.md` adalah **target**; folder `ui/` dan `data/` sudah sebagian nyata, `viewmodel/` belum.
 
 ## Build & jalankan
 - Gunakan Gradle wrapper: `.\gradlew.bat :app:assembleDebug` (PowerShell) atau `./gradlew :app:assembleDebug` (bash).
@@ -47,6 +50,6 @@ Baca dokumen yang relevan sebelum mengimplementasikan fitur (skema untuk model, 
 
 ## Konvensi
 - Teks UI berbahasa Indonesia ("Masuk", "Riwayat", "Profil"); pertahankan konsistensi untuk copy baru.
-- Data demo saat ini hard-coded di `sampleVisits` dalam `MainActivity.kt`; pindahkan ke layer Repository/Room saat menambah data, jangan menumbuhkan data inline.
+- Data demo saat ini terpusat di `data/sample/SampleData.kt`; pindahkan ke layer Repository/Room saat menambah data, jangan menumbuhkan data inline di layar.
 - **DI manual**: buat ViewModel/Repository lewat constructor atau factory manual; jangan menambahkan Hilt/Koin tanpa instruksi eksplisit.
 - Dokumentasi dan komentar ditulis dalam bahasa Indonesia sesuai gaya repo.
