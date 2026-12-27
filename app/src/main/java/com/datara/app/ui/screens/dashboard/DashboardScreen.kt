@@ -19,22 +19,54 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.datara.app.data.model.Patient
-import com.datara.app.data.model.User
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.datara.app.data.model.VisitSummary
+import com.datara.app.data.repository.DashboardData
 import com.datara.app.ui.components.EmptyState
+import com.datara.app.ui.components.ErrorState
+import com.datara.app.ui.components.LoadingState
 import com.datara.app.ui.components.SimulationBanner
 import com.datara.app.ui.components.VisitCard
+import com.datara.app.ui.state.UiState
+import com.datara.app.viewmodel.DashboardViewModel
 
 @Composable
 fun DashboardScreen(
-    user: User,
-    patient: Patient,
-    visits: List<VisitSummary>,
+    viewModel: DashboardViewModel,
+    onVisitClick: (String) -> Unit,
+    onOpenHistory: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    when (val state = uiState) {
+        UiState.Loading -> LoadingState(modifier)
+        is UiState.Error -> ErrorState(
+            message = state.message,
+            onRetry = viewModel::retry,
+            modifier = modifier
+        )
+        UiState.Empty -> EmptyState(
+            message = "Belum ada ringkasan simulasi.",
+            modifier = modifier
+        )
+        is UiState.Success -> DashboardContent(
+            data = state.data,
+            onVisitClick = onVisitClick,
+            onOpenHistory = onOpenHistory,
+            modifier = modifier
+        )
+    }
+}
+
+@Composable
+private fun DashboardContent(
+    data: DashboardData,
     onVisitClick: (String) -> Unit,
     onOpenHistory: () -> Unit,
     modifier: Modifier = Modifier
@@ -53,18 +85,18 @@ fun DashboardScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = user.nama,
+                    text = data.user.nama,
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "Pasien simulasi • ${patient.patientId}",
+                    text = "Pasien simulasi • ${data.patient.patientId}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
-        item { SummaryCard(visits) }
+        item { SummaryCard(data.visits) }
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -80,10 +112,10 @@ fun DashboardScreen(
                 }
             }
         }
-        if (visits.isEmpty()) {
+        if (data.visits.isEmpty()) {
             item { EmptyState("Belum ada data kunjungan simulasi.") }
         } else {
-            items(visits.take(2), key = { it.visit.visitId }) { summary ->
+            items(data.visits.take(2), key = { it.visit.visitId }) { summary ->
                 VisitCard(
                     summary = summary,
                     onClick = { onVisitClick(summary.visit.visitId) }

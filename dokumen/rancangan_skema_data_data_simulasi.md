@@ -1,6 +1,6 @@
 # DATA_SCHEMA.md — Rancangan Data Awal & Data Simulasi DATARA
 
-Dokumen ini merinci 6 entitas data awal dari dokumen *Persiapan Pembuatan Aplikasi DATARA* untuk digunakan pada model data Kotlin dan database lokal **Room** (tahap prototipe).
+Dokumen ini merinci 6 entitas data awal dari dokumen *Persiapan Pembuatan Aplikasi DATARA* ditambah entitas `DataConsent` untuk persetujuan akses data pada model data Kotlin dan database lokal **Room** (tahap prototipe, skema database versi 2).
 
 > **Catatan Penting:** Skema ini adalah rancangan awal untuk data demonstrasi/simulasi. Skema final harus disesuaikan kembali dengan kebutuhan aplikasi, aturan akses, serta standar data yang digunakan (termasuk pemetaan HL7 FHIR apabila kelak memasuki tahap integrasi resmi).
 
@@ -67,6 +67,19 @@ Menyimpan daftar informasi obat yang terkait dengan catatan pemeriksaan.
 | `dosis` | `String` | - | Dosis obat (misal: `"500 mg"`). |
 | `instruksi` | `String` | - | Aturan pakai (misal: `"3x sehari sesudah makan"`). |
 
+### 1.7 `DataConsent`
+Menyimpan status persetujuan pasien untuk berbagi ringkasan data simulasi kepada tenaga kesehatan pada fasilitas tertentu. Tabel Room: `data_consents`.
+| Atribut | Tipe Kotlin (Usulan) | Kunci / Relasi | Keterangan |
+| :--- | :--- | :--- | :--- |
+| `consentId` | `String` | Primary Key | ID unik persetujuan (misal: `"CON-SIM-01"`). |
+| `patientId` | `String` | Foreign Key → `Patient.patientId` | Pasien pemilik data yang memberi/mencabut izin. |
+| `nakesId` | `String` | Foreign Key → `User.userId` (peran NAKES) | Tenaga kesehatan penerima izin. |
+| `facilityId` | `String` | Foreign Key → `Facility.facilityId` | Fasilitas tempat data boleh diakses. |
+| `granted` | `Boolean` | - | `true` = izin aktif, `false` = izin dicabut. |
+| `updatedAt` | `String` | - | Tanggal pembaruan izin format `"YYYY-MM-DD"`. |
+
+*Aturan RBAC:* izin berlaku per kombinasi pasien + tenaga kesehatan + fasilitas. Tenaga kesehatan hanya dapat melihat daftar pasien dengan izin aktif dan detail kunjungan yang fasilitasnya memiliki izin aktif. Hanya pasien pemilik yang dapat mengubah izinnya sendiri.
+
 ---
 
 ## 2. Diagram Relasi Ringkas
@@ -75,6 +88,9 @@ Menyimpan daftar informasi obat yang terkait dengan catatan pemeriksaan.
 * `Facility` (1) ── (0..N) `MedicalVisit`
 * `MedicalVisit` (1) ── (1..N) `MedicalRecord`
 * `MedicalRecord` (1) ── (0..N) `Medication`
+* `Patient` (1) ── (0..N) `DataConsent`
+* `User` (tenaga kesehatan, 1) ── (0..N) `DataConsent`
+* `Facility` (1) ── (0..N) `DataConsent`
 
 Untuk kebutuhan tampilan UI (misalnya layar **Detail Kunjungan**), gunakan kelas relasi Room (`@Embedded` + `@Relation`) atau model agregat di Repository seperti `VisitDetail` yang menggabungkan `MedicalVisit`, `Facility`, `MedicalRecord`, dan `List<Medication>`.
 
@@ -101,3 +117,9 @@ Gunakan data fiktif berikut sebagai *dummy data* awal atau *seeder* database Roo
      * *Ringkasan:* Pemeriksaan tekanan darah berkala.
      * *Record (`REC-SIM-02`):* Keluhan tidak ada (kontrol rutin); hasil pemeriksaan tekanan darah 118/76 mmHg, nadi 74 bpm; catatan dokter: pertahankan pola makan seimbang dan aktivitas fisik teratur.
      * *Medication:* Tidak ada resep obat.
+
+* **DataConsent (Simulasi):**
+  1. `CON-SIM-01` — `PAT-SIM-01` → `USR-SIM-02` di `FAC-SIM-01` — `granted = true`, `updatedAt = "2026-02-10"`
+  2. `CON-SIM-02` — `PAT-SIM-01` → `USR-SIM-02` di `FAC-SIM-02` — `granted = false`, `updatedAt = "2026-01-18"`
+
+*Catatan implementasi:* data di atas di-seed ke Room lewat `DatabaseSeeder`; database versi 1 yang sudah terpasang dimigrasikan ke versi 2 oleh `DataraMigrations.MIGRATION_1_2` (membuat tabel `data_consents` serta menambahkan akun Nakes dan 2 consent simulasi).

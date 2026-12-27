@@ -1,5 +1,6 @@
 package com.datara.app.data.sample
 
+import com.datara.app.data.model.DataConsent
 import com.datara.app.data.model.Facility
 import com.datara.app.data.model.MedicalRecord
 import com.datara.app.data.model.MedicalVisit
@@ -17,6 +18,15 @@ object SampleData {
         email = "budi.simulasi@datara.demo",
         role = "PASIEN"
     )
+
+    val nakesUser = User(
+        userId = "USR-SIM-02",
+        nama = "dr. Sinta Pratiwi (Simulasi)",
+        email = "sinta.nakes@datara.demo",
+        role = "NAKES"
+    )
+
+    val users: List<User> = listOf(user, nakesUser)
 
     val patient = Patient(
         patientId = "PAT-SIM-01",
@@ -81,6 +91,25 @@ object SampleData {
             namaObat = "Paracetamol",
             dosis = "500 mg",
             instruksi = "Bila demam, maksimal 3x sehari sesudah makan (Data Simulasi)."
+        )
+    )
+
+    val consents: List<DataConsent> = listOf(
+        DataConsent(
+            consentId = "CON-SIM-01",
+            patientId = patient.patientId,
+            nakesId = nakesUser.userId,
+            facilityId = "FAC-SIM-01",
+            granted = true,
+            updatedAt = "2026-02-10"
+        ),
+        DataConsent(
+            consentId = "CON-SIM-02",
+            patientId = patient.patientId,
+            nakesId = nakesUser.userId,
+            facilityId = "FAC-SIM-02",
+            granted = false,
+            updatedAt = "2026-01-18"
         )
     )
 

@@ -7,6 +7,8 @@ object Routes {
     const val DASHBOARD = "dashboard"
     const val HISTORY = "history"
     const val PROFILE = "profile"
+    const val NAKES_DASHBOARD = "nakes_dashboard"
+    const val CONSENT = "consent"
     const val VISIT_DETAIL = "visit/{visitId}"
 
     fun visitDetail(visitId: String): String = "visit/$visitId"

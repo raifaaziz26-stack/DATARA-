@@ -21,31 +21,40 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.datara.app.data.model.User
+import com.datara.app.viewmodel.LoginViewModel
 
 @Composable
 fun LoginScreen(
-    onLogin: () -> Unit,
+    viewModel: LoginViewModel,
+    onLogin: (User) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var email by rememberSaveable { mutableStateOf("budi.simulasi@datara.demo") }
-    var password by rememberSaveable { mutableStateOf("") }
-    var error by rememberSaveable { mutableStateOf<String?>(null) }
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(state.isSuccess, state.loggedInUser) {
+        val user = state.loggedInUser
+        if (state.isSuccess && user != null) {
+            viewModel.consumeSuccess()
+            onLogin(user)
+        }
+    }
 
     Column(
         modifier = modifier
@@ -98,33 +107,27 @@ fun LoginScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 OutlinedTextField(
-                    value = email,
-                    onValueChange = {
-                        email = it
-                        error = null
-                    },
+                    value = state.email,
+                    onValueChange = viewModel::onEmailChange,
                     label = { Text("Email") },
                     leadingIcon = { Icon(Icons.Filled.Email, contentDescription = null) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    isError = error != null,
+                    isError = state.error != null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
                 )
                 OutlinedTextField(
-                    value = password,
-                    onValueChange = {
-                        password = it
-                        error = null
-                    },
+                    value = state.password,
+                    onValueChange = viewModel::onPasswordChange,
                     label = { Text("Kata sandi") },
                     leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = null) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    isError = error != null,
+                    isError = state.error != null,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
                 )
-                error?.let { message ->
+                state.error?.let { message ->
                     Text(
                         text = message,
                         style = MaterialTheme.typography.bodySmall,
@@ -132,27 +135,35 @@ fun LoginScreen(
                     )
                 }
                 Button(
-                    onClick = {
-                        if (!email.contains("@") || !email.substringAfter("@").contains(".")) {
-                            error = "Masukkan email simulasi yang valid."
-                        } else if (password.length < 4) {
-                            error = "Kata sandi minimal 4 karakter (demonstrasi)."
-                        } else {
-                            error = null
-                            onLogin()
-                        }
-                    },
+                    onClick = viewModel::submit,
+                    enabled = !state.isSubmitting,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp)
                 ) {
-                    Text("Masuk")
+                    if (state.isSubmitting) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    } else {
+                        Text("Masuk")
+                    }
                 }
                 OutlinedButton(
-                    onClick = onLogin,
+                    onClick = viewModel::loginAsDemo,
+                    enabled = !state.isSubmitting,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Masuk cepat akun simulasi")
+                    Text("Masuk cepat pasien simulasi")
+                }
+                OutlinedButton(
+                    onClick = viewModel::loginAsDemoNakes,
+                    enabled = !state.isSubmitting,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Masuk cepat tenaga kesehatan simulasi")
                 }
             }
         }

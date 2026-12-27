@@ -9,9 +9,10 @@ import com.datara.app.ui.theme.DataraTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val container = (application as DataraApplication).container
         setContent {
             DataraTheme {
-                DataraApp()
+                DataraApp(container)
             }
         }
     }

@@ -45,6 +45,15 @@ data class Medication(
     val instruksi: String
 )
 
+data class DataConsent(
+    val consentId: String,
+    val patientId: String,
+    val nakesId: String,
+    val facilityId: String,
+    val granted: Boolean,
+    val updatedAt: String
+)
+
 data class VisitSummary(
     val visit: MedicalVisit,
     val facility: Facility

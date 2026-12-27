@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -20,19 +21,54 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.datara.app.data.model.Patient
-import com.datara.app.data.model.User
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.datara.app.data.repository.ProfileData
 import com.datara.app.ui.components.DetailRow
+import com.datara.app.ui.components.EmptyState
+import com.datara.app.ui.components.ErrorState
+import com.datara.app.ui.components.LoadingState
 import com.datara.app.ui.components.SimulationBanner
+import com.datara.app.ui.state.UiState
 import com.datara.app.ui.util.formatTanggal
+import com.datara.app.viewmodel.ProfileViewModel
 
 @Composable
 fun ProfileScreen(
-    user: User,
-    patient: Patient,
+    viewModel: ProfileViewModel,
     onLogout: () -> Unit,
+    onOpenConsent: (() -> Unit)? = null,
+    modifier: Modifier = Modifier
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    when (val state = uiState) {
+        UiState.Loading -> LoadingState(modifier)
+        is UiState.Error -> ErrorState(
+            message = state.message,
+            onRetry = viewModel::retry,
+            modifier = modifier
+        )
+        UiState.Empty -> EmptyState(
+            message = "Profil simulasi tidak tersedia.",
+            modifier = modifier
+        )
+        is UiState.Success -> ProfileContent(
+            data = state.data,
+            onLogout = onLogout,
+            onOpenConsent = onOpenConsent,
+            modifier = modifier
+        )
+    }
+}
+
+@Composable
+private fun ProfileContent(
+    data: ProfileData,
+    onLogout: () -> Unit,
+    onOpenConsent: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -58,11 +94,13 @@ fun ProfileScreen(
                     .padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                DetailRow("Nama lengkap", user.nama)
-                DetailRow("Email", user.email)
-                DetailRow("Tanggal lahir", formatTanggal(patient.tanggalLahir))
-                DetailRow("Alamat", patient.alamat)
-                DetailRow("Peran", roleLabel(user.role))
+                DetailRow("Nama lengkap", data.user.nama)
+                DetailRow("Email", data.user.email)
+                data.patient?.let { patient ->
+                    DetailRow("Tanggal lahir", formatTanggal(patient.tanggalLahir))
+                    DetailRow("Alamat", patient.alamat)
+                }
+                DetailRow("Peran", roleLabel(data.user.role))
             }
         }
         Card(
@@ -86,6 +124,14 @@ fun ProfileScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+        }
+        if (data.user.role == "PASIEN" && onOpenConsent != null) {
+            Button(
+                onClick = onOpenConsent,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Persetujuan Akses Data")
             }
         }
         Spacer(Modifier.height(4.dp))
