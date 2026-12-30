@@ -16,5 +16,8 @@ interface PatientDao {
     suspend fun getByUserId(userId: String): PatientEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(patient: PatientEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(patients: List<PatientEntity>)
 }

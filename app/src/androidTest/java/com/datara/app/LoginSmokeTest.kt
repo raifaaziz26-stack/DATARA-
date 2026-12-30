@@ -20,7 +20,8 @@ class LoginSmokeTest {
             DataraTheme {
                 LoginScreen(
                     viewModel = LoginViewModel(InMemoryDataraRepository(delayMillis = 0)),
-                    onLogin = {}
+                    onLogin = {},
+                    onRegisterClick = {}
                 )
             }
         }

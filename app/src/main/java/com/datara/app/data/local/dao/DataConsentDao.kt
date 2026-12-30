@@ -28,5 +28,8 @@ interface DataConsentDao {
     suspend fun updateGranted(consentId: String, granted: Boolean, updatedAt: String): Int
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(consent: DataConsentEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(consents: List<DataConsentEntity>)
 }

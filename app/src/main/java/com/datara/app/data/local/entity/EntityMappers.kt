@@ -19,7 +19,9 @@ fun PatientEntity.toDomain(): Patient = Patient(
     patientId = patientId,
     userId = userId,
     tanggalLahir = tanggalLahir,
-    alamat = alamat
+    alamat = alamat,
+    alergi = alergi,
+    kondisiKhusus = kondisiKhusus
 )
 
 fun FacilityEntity.toDomain(): Facility = Facility(
@@ -34,7 +36,8 @@ fun MedicalVisitEntity.toDomain(): MedicalVisit = MedicalVisit(
     patientId = patientId,
     facilityId = facilityId,
     tanggal = tanggal,
-    ringkasan = ringkasan
+    ringkasan = ringkasan,
+    createdByNakesId = createdByNakesId
 )
 
 fun MedicalRecordEntity.toDomain(): MedicalRecord = MedicalRecord(

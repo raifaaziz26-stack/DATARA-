@@ -38,7 +38,10 @@ fun MainShell(
     user: User,
     onLogout: () -> Unit,
     onVisitSelected: (String) -> Unit,
-    onOpenConsent: () -> Unit
+    onOpenConsent: () -> Unit,
+    onOpenNakesVisits: (patientId: String, facilityId: String) -> Unit,
+    onAddVisit: (patientId: String, facilityId: String) -> Unit,
+    onOpenExamination: (patientId: String, facilityId: String) -> Unit
 ) {
     when (user.role) {
         "PASIEN" -> PatientShell(
@@ -52,7 +55,10 @@ fun MainShell(
             container = container,
             user = user,
             onLogout = onLogout,
-            onVisitSelected = onVisitSelected
+            onVisitSelected = onVisitSelected,
+            onOpenNakesVisits = onOpenNakesVisits,
+            onAddVisit = onAddVisit,
+            onOpenExamination = onOpenExamination
         )
         else -> RoleRestrictedScreen(user = user, onLogout = onLogout)
     }
@@ -141,7 +147,10 @@ private fun NakesShell(
     container: AppContainer,
     user: User,
     onLogout: () -> Unit,
-    onVisitSelected: (String) -> Unit
+    onVisitSelected: (String) -> Unit,
+    onOpenNakesVisits: (patientId: String, facilityId: String) -> Unit,
+    onAddVisit: (patientId: String, facilityId: String) -> Unit,
+    onOpenExamination: (patientId: String, facilityId: String) -> Unit
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -184,7 +193,10 @@ private fun NakesShell(
                 )
                 NakesDashboardScreen(
                     viewModel = nakesDashboardViewModel,
-                    onVisitClick = onVisitSelected
+                    onVisitClick = onVisitSelected,
+                    onOpenVisits = onOpenNakesVisits,
+                    onAddVisit = onAddVisit,
+                    onExamineClick = onOpenExamination
                 )
             }
             composable(Routes.PROFILE) {

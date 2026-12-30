@@ -5,8 +5,11 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.datara.app.data.local.entity.UserEntity
+import com.datara.app.data.model.MedicationInput
+import com.datara.app.data.model.VisitInput
 import com.datara.app.data.repository.RoomDataraRepository
 import com.datara.app.data.sample.SampleData
+import com.datara.app.data.validation.VisitInputValidator
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -94,6 +97,8 @@ class RoomDataraRepositoryTest {
         assertEquals("FAC-SIM-01", detail!!.facility.facilityId)
         assertEquals("REC-SIM-01", detail.records.single().recordId)
         assertEquals("MED-SIM-01", detail.medications.single().medicationId)
+        assertNull(detail.createdBy)
+        assertNull(detail.visit.createdByNakesId)
     }
 
     @Test
@@ -148,6 +153,90 @@ class RoomDataraRepositoryTest {
         assertTrue(runCatching { repository.getDashboardData("USR-ADMIN") }.isFailure)
         assertTrue(runCatching { repository.getNakesDashboard(patientId) }.isFailure)
     }
+
+    @Test
+    fun nakesCanAddEditAndDeleteVisitInRoom() = runBlocking {
+        val input = validVisitInput().copy(
+            obat = MedicationInput(
+                namaObat = "Paracetamol",
+                dosis = "500 mg",
+                instruksi = "3x sehari bila perlu"
+            )
+        )
+        val visitId = repository.addSimulatedVisit(
+            actorUserId = nakesId,
+            patientId = "PAT-SIM-01",
+            facilityId = "FAC-SIM-01",
+            input = input
+        ).getOrThrow()
+
+        val created = repository.getVisitDetail(patientId, visitId)
+        assertNotNull(created)
+        assertEquals(nakesId, created!!.visit.createdByNakesId)
+        assertEquals(nakesId, created.createdBy?.userId)
+        assertEquals("Paracetamol", created.medications.single().namaObat)
+        assertEquals(3, repository.getDashboardData(patientId).visits.size)
+        assertTrue(
+            repository.getNakesVisitSummaries(nakesId, "PAT-SIM-01", "FAC-SIM-01")
+                .any { it.visit.visitId == visitId }
+        )
+        val recordId = created.records.single().recordId
+
+        val updated = input.copy(
+            ringkasan = "Ringkasan edit simulasi",
+            hasilPemeriksaan = "Hasil edit simulasi",
+            obat = null
+        )
+        assertTrue(repository.updateSimulatedVisit(nakesId, visitId, updated).isSuccess)
+
+        val edited = repository.getVisitDetail(nakesId, visitId)
+        assertNotNull(edited)
+        assertEquals("Ringkasan edit simulasi", edited!!.visit.ringkasan)
+        assertEquals("Hasil edit simulasi", edited.records.single().hasilPemeriksaan)
+        assertTrue(edited.medications.isEmpty())
+        assertTrue(database.medicationDao().getByRecordIds(listOf(recordId)).isEmpty())
+
+        assertTrue(repository.deleteSimulatedVisit(nakesId, visitId).isSuccess)
+        assertNull(repository.getVisitDetail(patientId, visitId))
+        assertTrue(database.medicalRecordDao().getByVisitId(visitId).isEmpty())
+        assertTrue(database.medicationDao().getByRecordIds(listOf(recordId)).isEmpty())
+        assertEquals(2, repository.getDashboardData(patientId).visits.size)
+    }
+
+    @Test
+    fun visitCrudEnforcesRoleConsentAndOwnershipInRoom() = runBlocking {
+        val input = validVisitInput()
+
+        assertTrue(repository.addSimulatedVisit(patientId, "PAT-SIM-01", "FAC-SIM-01", input).isFailure)
+        assertTrue(repository.addSimulatedVisit("USR-TIDAK-ADA", "PAT-SIM-01", "FAC-SIM-01", input).isFailure)
+        assertTrue(repository.addSimulatedVisit(nakesId, "PAT-SIM-01", "FAC-SIM-02", input).isFailure)
+        assertTrue(repository.updateSimulatedVisit(nakesId, "VIS-SIM-01", input).isFailure)
+        assertTrue(repository.deleteSimulatedVisit(nakesId, "VIS-SIM-01").isFailure)
+        assertTrue(
+            runCatching {
+                repository.getNakesVisitSummaries(nakesId, "PAT-SIM-01", "FAC-SIM-02")
+            }.isFailure
+        )
+
+        val visitId = repository.addSimulatedVisit(nakesId, "PAT-SIM-01", "FAC-SIM-01", input).getOrThrow()
+        assertTrue(repository.setConsent(patientId, "CON-SIM-01", false))
+        assertTrue(repository.updateSimulatedVisit(nakesId, visitId, input.copy(ringkasan = "Ubah")).isFailure)
+        assertTrue(repository.deleteSimulatedVisit(nakesId, visitId).isFailure)
+        assertTrue(
+            runCatching {
+                repository.getNakesVisitSummaries(nakesId, "PAT-SIM-01", "FAC-SIM-01")
+            }.isFailure
+        )
+    }
+
+    private fun validVisitInput() = VisitInput(
+        tanggal = VisitInputValidator.todayIso(),
+        ringkasan = "Kontrol tekanan darah simulasi",
+        keluhan = "Keluhan simulasi",
+        hasilPemeriksaan = "Hasil pemeriksaan simulasi",
+        catatanDokter = "Catatan dokter simulasi",
+        obat = null
+    )
 
     @Test
     fun userCrudWorks() = runBlocking {

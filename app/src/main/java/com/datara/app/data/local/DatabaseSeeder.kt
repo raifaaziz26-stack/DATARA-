@@ -32,9 +32,11 @@ object DatabaseSeeder {
             values = ContentValues().apply {
                 put("patientId", patient.patientId)
                 put("userId", patient.userId)
-                put("tanggalLahir", patient.tanggalLahir)
-                put("alamat", patient.alamat)
-            }
+                    put("tanggalLahir", patient.tanggalLahir)
+                    put("alamat", patient.alamat)
+                    put("alergi", patient.alergi)
+                    put("kondisiKhusus", patient.kondisiKhusus)
+                }
         )
 
         SampleData.facilities.forEach { facility ->
@@ -60,6 +62,12 @@ object DatabaseSeeder {
                     put("facilityId", visit.facilityId)
                     put("tanggal", visit.tanggal)
                     put("ringkasan", visit.ringkasan)
+                    val createdBy = visit.createdByNakesId
+                    if (createdBy == null) {
+                        putNull("createdByNakesId")
+                    } else {
+                        put("createdByNakesId", createdBy)
+                    }
                 }
             )
         }

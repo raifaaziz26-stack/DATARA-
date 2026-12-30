@@ -1,6 +1,6 @@
 # DATA_SCHEMA.md — Rancangan Data Awal & Data Simulasi DATARA
 
-Dokumen ini merinci 6 entitas data awal dari dokumen *Persiapan Pembuatan Aplikasi DATARA* ditambah entitas `DataConsent` untuk persetujuan akses data pada model data Kotlin dan database lokal **Room** (tahap prototipe, skema database versi 2).
+Dokumen ini merinci 6 entitas data awal dari dokumen *Persiapan Pembuatan Aplikasi DATARA* ditambah entitas `DataConsent` untuk persetujuan akses data pada model data Kotlin dan database lokal **Room** (tahap prototipe, skema database versi 3).
 
 > **Catatan Penting:** Skema ini adalah rancangan awal untuk data demonstrasi/simulasi. Skema final harus disesuaikan kembali dengan kebutuhan aplikasi, aturan akses, serta standar data yang digunakan (termasuk pemetaan HL7 FHIR apabila kelak memasuki tahap integrasi resmi).
 
@@ -46,6 +46,7 @@ Menyimpan ringkasan tiap kunjungan pasien ke fasilitas kesehatan.
 | `facilityId` | `String` | Foreign Key → `Facility.facilityId` | Fasilitas tempat kunjungan. |
 | `tanggal` | `String` | - | Tanggal kunjungan format `"YYYY-MM-DD"`. |
 | `ringkasan` | `String` | - | Ringkasan singkat hasil kunjungan. |
+| `createdByNakesId` | `String?` | - | ID tenaga kesehatan penginput kunjungan simulasi; `null` untuk data seeder. Hanya pembuat dengan consent aktif yang dapat mengubah/menghapus. |
 
 ### 1.5 `MedicalRecord`
 Menyimpan detail pemeriksaan klinis dari suatu kunjungan.
@@ -122,4 +123,4 @@ Gunakan data fiktif berikut sebagai *dummy data* awal atau *seeder* database Roo
   1. `CON-SIM-01` — `PAT-SIM-01` → `USR-SIM-02` di `FAC-SIM-01` — `granted = true`, `updatedAt = "2026-02-10"`
   2. `CON-SIM-02` — `PAT-SIM-01` → `USR-SIM-02` di `FAC-SIM-02` — `granted = false`, `updatedAt = "2026-01-18"`
 
-*Catatan implementasi:* data di atas di-seed ke Room lewat `DatabaseSeeder`; database versi 1 yang sudah terpasang dimigrasikan ke versi 2 oleh `DataraMigrations.MIGRATION_1_2` (membuat tabel `data_consents` serta menambahkan akun Nakes dan 2 consent simulasi).
+*Catatan implementasi:* data di atas di-seed ke Room lewat `DatabaseSeeder`; database versi 1 dimigrasikan ke versi 2 oleh `DataraMigrations.MIGRATION_1_2` (membuat tabel `data_consents` serta menambahkan akun Nakes dan 2 consent simulasi), lalu versi 2 dimigrasikan ke versi 3 oleh `DataraMigrations.MIGRATION_2_3` (menambah kolom nullable `createdByNakesId` pada `medical_visits`). Data kunjungan seeder memiliki `createdByNakesId = null` dan bersifat read-only; kunjungan yang ditambahkan Nakes menyimpan ID Nakes penginput serta dapat memiliki satu obat opsional.

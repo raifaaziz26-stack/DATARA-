@@ -11,9 +11,11 @@ Prototipe aplikasi Android DATARA untuk menampilkan ringkasan rekam medis elektr
 - Daftar riwayat medis simulasi dan detail kunjungan
 - Halaman **Persetujuan Akses Data** untuk mengatur izin berbagi data per fasilitas/tenaga kesehatan
 - Dashboard tenaga kesehatan yang hanya menampilkan pasien dengan persetujuan aktif
+- Pengelolaan kunjungan simulasi oleh tenaga kesehatan: tambah, ubah, dan hapus kunjungan (termasuk satu obat opsional) untuk pasien dengan persetujuan aktif; data tersimpan di Room dan langsung terlihat di riwayat pasien. Data awal seeder bersifat read-only dan hanya kunjungan buatan tenaga kesehatan sendiri yang dapat diubah/dihapus.
 - RBAC simulasi: pasien hanya melihat datanya sendiri, tenaga kesehatan hanya melihat data yang diizinkan, peran lain mendapat akses terbatas
 - Profil pengguna dan tombol keluar; sesi disimpan sebagai ID pengguna simulasi di DataStore
-- Data lokal disimpan di Room (versi skema 2) dengan seeder data simulasi dan migrasi dari versi 1
+- Data lokal disimpan di Room (versi skema 4, skema `1.json`–`4.json`) dengan seeder data simulasi dan migrasi bertahap dari versi 1, 2, dan 3
+- Banner peringatan alergi/kondisi khusus pasien dan templat resep cepat pada layar pemeriksaan tenaga kesehatan
 
 ## Teknologi
 - Kotlin, Jetpack Compose, Material 3

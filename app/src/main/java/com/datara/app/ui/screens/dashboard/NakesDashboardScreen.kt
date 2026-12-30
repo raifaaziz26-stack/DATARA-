@@ -13,10 +13,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,9 +38,16 @@ import com.datara.app.viewmodel.NakesDashboardViewModel
 fun NakesDashboardScreen(
     viewModel: NakesDashboardViewModel,
     onVisitClick: (String) -> Unit,
+    onOpenVisits: (patientId: String, facilityId: String) -> Unit,
+    onAddVisit: (patientId: String, facilityId: String) -> Unit,
+    onExamineClick: (patientId: String, facilityId: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(viewModel) {
+        viewModel.refresh()
+    }
 
     when (val state = uiState) {
         UiState.Loading -> LoadingState(modifier)
@@ -51,6 +60,9 @@ fun NakesDashboardScreen(
         is UiState.Success -> NakesDashboardContent(
             data = state.data,
             onVisitClick = onVisitClick,
+            onOpenVisits = onOpenVisits,
+            onAddVisit = onAddVisit,
+            onExamineClick = onExamineClick,
             modifier = modifier
         )
     }
@@ -85,6 +97,9 @@ private fun NakesEmptyContent(modifier: Modifier = Modifier) {
 private fun NakesDashboardContent(
     data: NakesDashboardData,
     onVisitClick: (String) -> Unit,
+    onOpenVisits: (patientId: String, facilityId: String) -> Unit,
+    onAddVisit: (patientId: String, facilityId: String) -> Unit,
+    onExamineClick: (patientId: String, facilityId: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -114,7 +129,13 @@ private fun NakesDashboardContent(
             )
         }
         items(data.patients, key = { "${it.consent.consentId}-${it.patient.patientId}-${it.facility.facilityId}" }) { item ->
-            ConsentedPatientCard(item = item, onVisitClick = onVisitClick)
+            ConsentedPatientCard(
+                item = item,
+                onVisitClick = onVisitClick,
+                onOpenVisits = onOpenVisits,
+                onAddVisit = onAddVisit,
+                onExamineClick = onExamineClick
+            )
         }
         item {
             Text(
@@ -129,7 +150,10 @@ private fun NakesDashboardContent(
 @Composable
 private fun ConsentedPatientCard(
     item: ConsentedPatientSummary,
-    onVisitClick: (String) -> Unit
+    onVisitClick: (String) -> Unit,
+    onOpenVisits: (patientId: String, facilityId: String) -> Unit,
+    onAddVisit: (patientId: String, facilityId: String) -> Unit,
+    onExamineClick: (patientId: String, facilityId: String) -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -187,14 +211,37 @@ private fun ConsentedPatientCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                TextButton(onClick = {
+                    onOpenVisits(item.patient.patientId, item.facility.facilityId)
+                }) {
+                    Text("Semua Kunjungan")
+                }
+                if (visit != null) {
                     TextButton(onClick = { onVisitClick(visit.visit.visitId) }) {
                         Text("Lihat Detail")
                     }
                 }
+            }
+            OutlinedButton(
+                onClick = {
+                    onAddVisit(item.patient.patientId, item.facility.facilityId)
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Tambah Kunjungan Simulasi")
+            }
+            OutlinedButton(
+                onClick = {
+                    onExamineClick(item.patient.patientId, item.facility.facilityId)
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("+ Catat Pemeriksaan")
             }
         }
     }

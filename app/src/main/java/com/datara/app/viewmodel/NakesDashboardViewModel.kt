@@ -27,22 +27,30 @@ class NakesDashboardViewModel(
     fun load() {
         viewModelScope.launch {
             _uiState.value = UiState.Loading
-            runCatching { repository.getNakesDashboard(actorUserId) }
-                .onSuccess { data ->
-                    _uiState.value = if (data.patients.isEmpty()) {
-                        UiState.Empty
-                    } else {
-                        UiState.Success(data)
-                    }
-                }
-                .onFailure {
-                    _uiState.value = UiState.Error("Gagal memuat daftar pasien berizin. Silakan coba lagi.")
-                }
+            fetch()
         }
+    }
+
+    fun refresh() {
+        if (_uiState.value is UiState.Loading) return
+        viewModelScope.launch { fetch() }
     }
 
     fun retry() {
         load()
+    }
+
+    private suspend fun fetch() {
+        try {
+            val data = repository.getNakesDashboard(actorUserId)
+            _uiState.value = if (data.patients.isEmpty()) {
+                UiState.Empty
+            } else {
+                UiState.Success(data)
+            }
+        } catch (error: Exception) {
+            _uiState.value = UiState.Error("Gagal memuat daftar pasien berizin. Silakan coba lagi.")
+        }
     }
 
     companion object {

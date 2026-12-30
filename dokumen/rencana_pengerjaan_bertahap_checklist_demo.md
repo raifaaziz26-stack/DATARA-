@@ -35,10 +35,11 @@ Gunakan dokumen ini sebagai panduan urutan *prompt* saat melakukan *vibe coding*
 ## Fase 5: Tahap Pengembangan (Setelah MVP Tahap Awal Stabil)
 - [x] Tambahkan pembedaan peran **Pasien** dan **Tenaga Kesehatan** (Dashboard Tenaga Kesehatan + pembatasan hak akses sesuai izin) dalam mode simulasi lokal.
 - [x] Tambahkan **Halaman Persetujuan Akses Data** untuk pasien (tersimpan di Room; memengaruhi akses Nakes).
+- [x] Tambahkan fitur **Kelola Kunjungan Simulasi oleh Nakes** (tambah, ubah, hapus kunjungan + satu obat opsional) yang tersimpan di Room, tunduk pada consent aktif dan kepemilikan data, serta muncul di riwayat pasien.
 - [ ] Rancang integrasi **API Backend** yang aman (HTTPS + autentikasi backend sungguhan sebelum mengelola akun asli). — di luar cakupan demo lokal.
 - [ ] *Tahap Lanjutan:* Rencanakan integrasi **SATUSEHAT (HL7 FHIR)** **hanya setelah** registrasi, kredensial resmi, dan persyaratan integrasi dipenuhi. — di luar cakupan demo lokal.
 
-> Status implementasi lokal: Room skema versi 2 (`1.json`, `2.json`), migrasi `1→2`, RBAC di `RoomDataraRepository`/`InMemoryDataraRepository`, sesi `demo_user_id` di DataStore, rute dashboard Nakes + persetujuan akses data, serta unit test dan kompilasi instrumented test sudah tersedia. Backend dan SATUSEHAT sengaja belum diimplementasikan.
+> Status implementasi lokal: Room skema versi 3 (`1.json`, `2.json`, `3.json`), migrasi `1→2` dan `2→3`, RBAC di `RoomDataraRepository`/`InMemoryDataraRepository`, sesi `demo_user_id` di DataStore, rute dashboard Nakes + persetujuan akses data + kelola kunjungan simulasi Nakes, serta unit test dan kompilasi instrumented test sudah tersedia. Backend dan SATUSEHAT sengaja belum diimplementasikan.
 
 ---
 

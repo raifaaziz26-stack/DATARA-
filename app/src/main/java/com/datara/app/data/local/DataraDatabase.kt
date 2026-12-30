@@ -30,7 +30,7 @@ import com.datara.app.data.local.entity.UserEntity
         MedicationEntity::class,
         DataConsentEntity::class
     ],
-    version = 2,
+    version = 4,
     exportSchema = true
 )
 abstract class DataraDatabase : RoomDatabase() {
@@ -56,7 +56,11 @@ abstract class DataraDatabase : RoomDatabase() {
                     DataraDatabase::class.java,
                     DATABASE_NAME
                 )
-                    .addMigrations(DataraMigrations.MIGRATION_1_2)
+                    .addMigrations(
+                        DataraMigrations.MIGRATION_1_2,
+                        DataraMigrations.MIGRATION_2_3,
+                        DataraMigrations.MIGRATION_3_4
+                    )
                     .addCallback(SeederCallback)
                     .build()
                     .also { instance = it }

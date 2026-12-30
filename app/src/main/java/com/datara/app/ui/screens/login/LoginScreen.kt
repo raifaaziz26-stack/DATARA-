@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,6 +45,7 @@ import com.datara.app.viewmodel.LoginViewModel
 fun LoginScreen(
     viewModel: LoginViewModel,
     onLogin: (User) -> Unit,
+    onRegisterClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -164,6 +166,13 @@ fun LoginScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Masuk cepat tenaga kesehatan simulasi")
+                }
+                TextButton(
+                    onClick = onRegisterClick,
+                    enabled = !state.isSubmitting,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Belum punya akun? Buat Akun Pasien Baru")
                 }
             }
         }

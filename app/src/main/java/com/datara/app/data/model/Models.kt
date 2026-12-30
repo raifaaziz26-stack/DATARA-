@@ -11,7 +11,9 @@ data class Patient(
     val patientId: String,
     val userId: String,
     val tanggalLahir: String,
-    val alamat: String
+    val alamat: String,
+    val alergi: String? = null,
+    val kondisiKhusus: String? = null
 )
 
 data class Facility(
@@ -26,7 +28,8 @@ data class MedicalVisit(
     val patientId: String,
     val facilityId: String,
     val tanggal: String,
-    val ringkasan: String
+    val ringkasan: String,
+    val createdByNakesId: String? = null
 )
 
 data class MedicalRecord(
@@ -64,5 +67,6 @@ data class VisitDetail(
     val facility: Facility,
     val patient: Patient,
     val records: List<MedicalRecord>,
-    val medications: List<Medication>
+    val medications: List<Medication>,
+    val createdBy: User? = null
 )

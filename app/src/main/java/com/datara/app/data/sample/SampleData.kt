@@ -32,7 +32,9 @@ object SampleData {
         patientId = "PAT-SIM-01",
         userId = user.userId,
         tanggalLahir = "1998-05-14",
-        alamat = "Jl. Contoh Kesehatan No. 10, Kota Simulasi"
+        alamat = "Jl. Contoh Kesehatan No. 10, Kota Simulasi",
+        alergi = "Alergi Obat Penisilin & Antalgin",
+        kondisiKhusus = "Riwayat Hipertensi Kronis, Golongan Darah O+"
     )
 
     val facilities = listOf(
@@ -129,7 +131,8 @@ object SampleData {
             facility = facility,
             patient = patient,
             records = visitRecords,
-            medications = medications.filter { it.recordId in recordIds }
+            medications = medications.filter { it.recordId in recordIds },
+            createdBy = null
         )
     }.sortedByDescending { it.visit.tanggal }
 

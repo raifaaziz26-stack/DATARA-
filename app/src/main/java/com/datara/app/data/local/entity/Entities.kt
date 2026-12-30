@@ -32,7 +32,9 @@ data class PatientEntity(
     @PrimaryKey val patientId: String,
     val userId: String,
     val tanggalLahir: String,
-    val alamat: String
+    val alamat: String,
+    val alergi: String? = null,
+    val kondisiKhusus: String? = null
 )
 
 @Entity(tableName = "facilities")
@@ -66,7 +68,8 @@ data class MedicalVisitEntity(
     val patientId: String,
     val facilityId: String,
     val tanggal: String,
-    val ringkasan: String
+    val ringkasan: String,
+    val createdByNakesId: String?
 )
 
 @Entity(

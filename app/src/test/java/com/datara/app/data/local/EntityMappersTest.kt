@@ -27,14 +27,31 @@ class EntityMappersTest {
 
     @Test
     fun relatedEntitiesMapToDomain() {
-        val patient = PatientEntity("PAT-1", "USR-1", "2000-01-01", "Alamat Uji").toDomain()
+        val patient = PatientEntity(
+            "PAT-1",
+            "USR-1",
+            "2000-01-01",
+            "Alamat Uji",
+            alergi = "Alergi Uji",
+            kondisiKhusus = "Kondisi Uji"
+        ).toDomain()
         val facility = FacilityEntity("FAC-1", "Klinik Uji", "Klinik", "Kota Uji").toDomain()
-        val visit = MedicalVisitEntity("VIS-1", "PAT-1", "FAC-1", "2026-01-01", "Kontrol").toDomain()
+        val visit = MedicalVisitEntity(
+            visitId = "VIS-1",
+            patientId = "PAT-1",
+            facilityId = "FAC-1",
+            tanggal = "2026-01-01",
+            ringkasan = "Kontrol",
+            createdByNakesId = "USR-1"
+        ).toDomain()
         val record = MedicalRecordEntity("REC-1", "VIS-1", "Keluhan", "Hasil", "Catatan").toDomain()
         val medication = MedicationEntity("MED-1", "REC-1", "Obat", "500 mg", "3x sehari").toDomain()
 
         assertEquals("USR-1", patient.userId)
+        assertEquals("Alergi Uji", patient.alergi)
+        assertEquals("Kondisi Uji", patient.kondisiKhusus)
         assertEquals("FAC-1", visit.facilityId)
+        assertEquals("USR-1", visit.createdByNakesId)
         assertEquals("VIS-1", record.visitId)
         assertEquals("REC-1", medication.recordId)
         assertEquals("Klinik Uji", facility.namaFasilitas)
